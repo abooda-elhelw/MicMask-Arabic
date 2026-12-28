@@ -14,7 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack source
         run: |
-          mkdir -p src && tar -xzf source/micmask-ar-src.tar.gz -C src
+          F=$(ls -t source/*.gz | head -1)
+          echo "using $F"
+          mkdir -p src && tar -xzf "$F" -C src
           ls src | head
       - uses: actions/setup-java@v4
         with:
