@@ -41,15 +41,18 @@ jobs:
       - name: Collect
         run: |
           mkdir -p dist
-          cp src/app/build/outputs/apk/release/app-release.apk dist/MicMask-3.0.1-ar.1-arm64.apk
-          if [ -f src/build/micmask-privapp-module.zip ]; then cp src/build/micmask-privapp-module.zip dist/MicMask-3.0.1-ar.1-privapp-module.zip; fi
+          cp src/app/build/outputs/apk/release/app-release.apk dist/MicMask-3.0.1-ar.2-arm64.apk
+          if [ -f src/build/micmask-privapp-module.zip ]; then cp src/build/micmask-privapp-module.zip dist/MicMask-3.0.1-ar.2-privapp-module.zip; fi
           ls -l dist
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.1-ar.1
-          name: MicMask 3.0.1-ar.1 (عربي)
+          tag_name: v3.0.1-ar.2
+          name: MicMask 3.0.1-ar.2 (عربي)
           body: |
-            نسخة عربية كاملة + إصلاح إذن الميكروفون (بناء شخصي عن Taocrypt/MicMask، GPL-3.0).
+            نسخة عربية كاملة + إصلاح إذن الميكروفون + إصلاح بدء التشغيل على أندرويد 11 (بناء شخصي عن Taocrypt/MicMask، GPL-3.0).
+
+            - إصلاح NoSuchMethodException في AudioMixingRule على API 30:放开 الـhidden API + حماية الاستدعاءين.
+            - أسماء البريسِت والقوائم بصيغة عربية طبيعية.
 
             - APK موقّع للتثبيت المباشر.
             - موديول الصلاحيات: يُفلَّش بعد تثبيت الـAPK.
