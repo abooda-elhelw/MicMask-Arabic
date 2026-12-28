@@ -1,0 +1,54 @@
+name: Build AR
+# نسخة عبودة العربية من MicMask (fork عن Taocrypt/MicMask، GPL-3.0).
+# المصدر الكامل داخل source/micmask-ar-src.tar.gz، يُفكّ هنا ثم يُبنى APK موقّع + موديول الصلاحيات ويُنشر Release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source
+        run: |
+          mkdir -p src && tar -xzf source/micmask-ar-src.tar.gz -C src
+          ls src | head
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools ndk;28.2.13676358 cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: src
+        run: |
+          K="$RUNNER_TEMP/signing.properties"
+          printf 'storeFile=%s\nstorePassword=micmaskar\nkeyAlias=micmaskar\nkeyPassword=micmaskar\n' "$GITHUB_WORKSPACE/src/keystore/abooda-ar.p12" > "$K"
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease -PsigningProps="$K"
+      - name: Build module
+        working-directory: src
+        continue-on-error: true
+        run: |
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" MM_REQUIRE_ZYGISK=1 bash tools/magisk-module/build.sh
+      - name: Collect
+        run: |
+          mkdir -p dist
+          cp src/app/build/outputs/apk/release/app-release.apk dist/MicMask-3.0.1-ar.1-arm64.apk
+          if [ -f src/build/micmask-privapp-module.zip ]; then cp src/build/micmask-privapp-module.zip dist/MicMask-3.0.1-ar.1-privapp-module.zip; fi
+          ls -l dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.0.1-ar.1
+          name: MicMask 3.0.1-ar.1 (عربي)
+          body: |
+            نسخة عربية كاملة + إصلاح إذن الميكروفون (بناء شخصي عن Taocrypt/MicMask، GPL-3.0).
+
+            - APK موقّع للتثبيت المباشر.
+            - موديول الصلاحيات: يُفلَّش بعد تثبيت الـAPK.
+          files: dist/*
